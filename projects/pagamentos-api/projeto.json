@@ -1,0 +1,8 @@
+{
+  "nome": "pagamentos-api",
+  "repositorio": "acme/pagamentos-api",
+  "gitlab": { "host": "gitlab.exemplo.com", "id": 101 },
+  "merge": { "metodo": "squash", "squash": true },
+  "versao": "release criada à mão no GitLab a partir da main",
+  "saude": "https://pagamentos.exemplo.com/health"
+}

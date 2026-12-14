@@ -1,0 +1,162 @@
+{
+  "name": "atividades",
+  "displayName": "Atividades",
+  "description": "Organiza o trabalho por atividade (issue) em vez de projeto: cada atividade junta os worktrees de cada projeto que ela usa e os chats do Claude que trabalham nela.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.cjs",
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:atividades.inicio",
+    "onWebviewPanel:atividades.conteudo"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-serialize": "^0.14.0",
+    "@xterm/headless": "^6.0.0",
+    "@xterm/xterm": "^6.0.0"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "atividades.abrir",
+        "title": "Mostrar",
+        "category": "Atividades",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "atividades.exportar",
+        "title": "Exportar para JSON…",
+        "category": "Atividades",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "atividades.importar",
+        "title": "Importar de JSON…",
+        "category": "Atividades",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "atividades.abrirPastaDosDados",
+        "title": "Mostrar a pasta dos dados",
+        "category": "Atividades"
+      },
+      {
+        "command": "atividades.configurar",
+        "title": "Configurações",
+        "category": "Atividades",
+        "icon": "$(gear)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "atividades",
+          "title": "Atividades",
+          "icon": "media/icone.svg"
+        }
+      ]
+    },
+    "views": {
+      "atividades": [
+        {
+          "type": "webview",
+          "id": "atividades.inicio",
+          "name": "Atividades"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Atividades",
+      "properties": {
+        "atividades.pasta": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Pasta dos dados (`atividades.json`, etapas, deploys). Vazio: `~/atividades`."
+        },
+        "atividades.projetos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Projetos escolhidos na aba **Projetos** (botão *Novo projeto*): a pasta do repositório git principal de cada um."
+        },
+        "atividades.pastasDeProjetos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Pastas onde a extensão procura repositórios git (até 2 níveis), além dos projetos escolhidos em `atividades.projetos`."
+        },
+        "atividades.incluirPastasAbertas": {
+          "type": "boolean",
+          "default": true,
+          "description": "Procurar repositórios também nas pastas abertas nesta janela."
+        },
+        "atividades.pastaWorktrees": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Onde criar worktrees novos: `<pasta>/<repositório>/<atividade>`. Vazio: `~/worktrees`."
+        },
+        "atividades.claude.comando": {
+          "type": "string",
+          "default": "claude",
+          "description": "Comando do Claude Code."
+        },
+        "atividades.claude.argumentos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Argumentos extras para todo chat, por exemplo `[\"--permission-mode\", \"acceptEdits\"]`."
+        },
+        "atividades.links": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "Endereço local de cada projeto, pelo nome do repositório. Use `{worktree}` (nome da pasta do worktree) e, se precisar, `{loja}` (campo que aparece na atividade). Exemplo: `{ \"loja-web\": \"http://{worktree}.loja.localhost\" }`."
+        }
+      }
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "atividades.importar",
+          "when": "view == atividades.inicio",
+          "group": "navigation@2"
+        },
+        {
+          "command": "atividades.exportar",
+          "when": "view == atividades.inicio",
+          "group": "navigation@3"
+        },
+        {
+          "command": "atividades.configurar",
+          "when": "view == atividades.inicio",
+          "group": "navigation@9"
+        }
+      ]
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://example.com/atividades.git"
+  }
+}

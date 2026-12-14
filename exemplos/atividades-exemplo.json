@@ -1,0 +1,369 @@
+{
+  "formato": "atividades-export",
+  "versao": 1,
+  "exportadoEm": "2026-12-13T18:00:00.000Z",
+  "atividades": [
+    {
+      "nome": "loja-1042",
+      "titulo": "Filtro por categoria na busca de produtos",
+      "issue": "https://gitlab.exemplo.com/acme/loja-web/-/issues/1042",
+      "status": "em andamento",
+      "criadaEm": "2026-12-01T12:00:00.000Z",
+      "worktrees": [],
+      "ignorados": [],
+      "chats": []
+    },
+    {
+      "nome": "loja-1187",
+      "titulo": "Paginação no histórico de pedidos",
+      "issue": "https://gitlab.exemplo.com/acme/loja-web/-/issues/1187",
+      "status": "em review",
+      "criadaEm": "2026-12-02T12:00:00.000Z",
+      "worktrees": [],
+      "ignorados": [],
+      "chats": []
+    },
+    {
+      "nome": "loja-1203",
+      "titulo": "Tema escuro no painel administrativo",
+      "issue": "https://gitlab.exemplo.com/acme/loja-web/-/issues/1203",
+      "status": "em review",
+      "criadaEm": "2026-12-05T12:00:00.000Z",
+      "worktrees": [],
+      "ignorados": [],
+      "chats": []
+    },
+    {
+      "nome": "loja-1150",
+      "titulo": "Validação de CEP no checkout",
+      "issue": "https://gitlab.exemplo.com/acme/loja-web/-/issues/1150",
+      "status": "concluída",
+      "criadaEm": "2026-12-01T12:00:00.000Z",
+      "worktrees": [],
+      "ignorados": [],
+      "chats": []
+    },
+    {
+      "nome": "loja-1210",
+      "titulo": "Exportar relatório de vendas em CSV",
+      "issue": "https://gitlab.exemplo.com/acme/loja-web/-/issues/1210",
+      "status": "a fazer",
+      "criadaEm": "2026-12-12T12:00:00.000Z",
+      "worktrees": [],
+      "ignorados": [],
+      "chats": []
+    },
+    {
+      "nome": "loja-1215",
+      "titulo": "Lembrete de carrinho abandonado por e-mail",
+      "issue": "https://gitlab.exemplo.com/acme/loja-web/-/issues/1215",
+      "status": "a fazer",
+      "criadaEm": "2026-12-13T12:00:00.000Z",
+      "worktrees": [],
+      "ignorados": [],
+      "chats": []
+    }
+  ],
+  "progresso": {
+    "loja-1042": {
+      "versao": 1,
+      "atual": "desenvolvimento",
+      "concluida": false,
+      "bloqueada": false,
+      "puladas": [],
+      "inicio": {
+        "estudo": "2026-12-01T13:00:00.000Z",
+        "planejamento": "2026-12-04T15:00:00.000Z",
+        "desenvolvimento": "2026-12-08T16:00:00.000Z"
+      },
+      "fim": {
+        "estudo": "2026-12-04T15:00:00.000Z",
+        "planejamento": "2026-12-08T16:00:00.000Z"
+      },
+      "eventos": [
+        {
+          "em": "2026-12-01T13:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": null,
+          "para": "estudo",
+          "texto": "Ver como a busca monta a consulta hoje"
+        },
+        {
+          "em": "2026-12-02T14:00:00.000Z",
+          "por": "você",
+          "tipo": "resumo",
+          "texto": "A busca já recebe filtros; falta expor a categoria na tela"
+        },
+        {
+          "em": "2026-12-04T15:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "estudo",
+          "para": "planejamento",
+          "texto": "Plano: parâmetro categoria na API + seletor na loja-web"
+        },
+        {
+          "em": "2026-12-08T16:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "planejamento",
+          "para": "desenvolvimento"
+        },
+        {
+          "em": "2026-12-12T17:00:00.000Z",
+          "por": "orquestrador",
+          "tipo": "resumo",
+          "texto": "Parâmetro pronto na API; falta o seletor e o teste dele"
+        }
+      ]
+    },
+    "loja-1187": {
+      "versao": 1,
+      "atual": "deploy",
+      "concluida": false,
+      "bloqueada": false,
+      "puladas": [],
+      "inicio": {
+        "estudo": "2026-12-02T13:00:00.000Z",
+        "planejamento": "2026-12-03T14:00:00.000Z",
+        "desenvolvimento": "2026-12-03T15:00:00.000Z",
+        "testes": "2026-12-06T16:00:00.000Z",
+        "code-review": "2026-12-07T17:00:00.000Z",
+        "homologacao": "2026-12-09T18:00:00.000Z",
+        "deploy": "2026-12-11T19:00:00.000Z"
+      },
+      "fim": {
+        "estudo": "2026-12-03T14:00:00.000Z",
+        "planejamento": "2026-12-03T15:00:00.000Z",
+        "desenvolvimento": "2026-12-06T16:00:00.000Z",
+        "testes": "2026-12-07T17:00:00.000Z",
+        "code-review": "2026-12-09T18:00:00.000Z",
+        "homologacao": "2026-12-11T19:00:00.000Z"
+      },
+      "eventos": [
+        {
+          "em": "2026-12-02T13:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": null,
+          "para": "estudo"
+        },
+        {
+          "em": "2026-12-03T14:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "estudo",
+          "para": "planejamento"
+        },
+        {
+          "em": "2026-12-03T15:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "planejamento",
+          "para": "desenvolvimento",
+          "texto": "20 pedidos por página, com cursor"
+        },
+        {
+          "em": "2026-12-06T16:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "desenvolvimento",
+          "para": "testes"
+        },
+        {
+          "em": "2026-12-07T17:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "testes",
+          "para": "code-review",
+          "texto": "MR aberto"
+        },
+        {
+          "em": "2026-12-09T18:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "code-review",
+          "para": "homologacao"
+        },
+        {
+          "em": "2026-12-11T19:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "homologacao",
+          "para": "deploy",
+          "texto": "Homologado"
+        },
+        {
+          "em": "2026-12-12T20:00:00.000Z",
+          "por": "deploy",
+          "tipo": "resumo",
+          "texto": "Pronto para o deploy"
+        }
+      ]
+    },
+    "loja-1203": {
+      "versao": 1,
+      "atual": "code-review",
+      "concluida": false,
+      "bloqueada": true,
+      "puladas": [
+        "planejamento"
+      ],
+      "inicio": {
+        "estudo": "2026-12-05T13:00:00.000Z",
+        "code-review": "2026-12-09T15:00:00.000Z"
+      },
+      "fim": {
+        "estudo": "2026-12-09T15:00:00.000Z"
+      },
+      "eventos": [
+        {
+          "em": "2026-12-05T13:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": null,
+          "para": "estudo"
+        },
+        {
+          "em": "2026-12-06T14:00:00.000Z",
+          "por": "você",
+          "tipo": "pulo",
+          "etapa": "planejamento",
+          "pulada": true
+        },
+        {
+          "em": "2026-12-09T15:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "estudo",
+          "para": "code-review",
+          "texto": "MR na loja-web"
+        },
+        {
+          "em": "2026-12-11T16:00:00.000Z",
+          "por": "você",
+          "tipo": "bloqueio",
+          "bloqueada": true,
+          "texto": "Esperando a paleta final do design"
+        }
+      ]
+    },
+    "loja-1150": {
+      "versao": 1,
+      "atual": "teste-final",
+      "concluida": true,
+      "bloqueada": false,
+      "puladas": [],
+      "inicio": {
+        "estudo": "2026-12-01T13:00:00.000Z",
+        "planejamento": "2026-12-01T14:00:00.000Z",
+        "desenvolvimento": "2026-12-02T15:00:00.000Z",
+        "testes": "2026-12-03T16:00:00.000Z",
+        "code-review": "2026-12-03T17:00:00.000Z",
+        "homologacao": "2026-12-04T18:00:00.000Z",
+        "deploy": "2026-12-05T19:00:00.000Z",
+        "teste-final": "2026-12-06T20:00:00.000Z"
+      },
+      "fim": {
+        "estudo": "2026-12-01T14:00:00.000Z",
+        "planejamento": "2026-12-02T15:00:00.000Z",
+        "desenvolvimento": "2026-12-03T16:00:00.000Z",
+        "testes": "2026-12-03T17:00:00.000Z",
+        "code-review": "2026-12-04T18:00:00.000Z",
+        "homologacao": "2026-12-05T19:00:00.000Z",
+        "deploy": "2026-12-06T20:00:00.000Z",
+        "teste-final": "2026-12-07T03:00:00.000Z"
+      },
+      "eventos": [
+        {
+          "em": "2026-12-01T13:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": null,
+          "para": "estudo"
+        },
+        {
+          "em": "2026-12-01T14:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "estudo",
+          "para": "planejamento"
+        },
+        {
+          "em": "2026-12-02T15:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "planejamento",
+          "para": "desenvolvimento"
+        },
+        {
+          "em": "2026-12-03T16:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "desenvolvimento",
+          "para": "testes"
+        },
+        {
+          "em": "2026-12-03T17:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "testes",
+          "para": "code-review"
+        },
+        {
+          "em": "2026-12-04T18:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "code-review",
+          "para": "homologacao"
+        },
+        {
+          "em": "2026-12-05T19:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "homologacao",
+          "para": "deploy"
+        },
+        {
+          "em": "2026-12-06T20:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "deploy",
+          "para": "teste-final",
+          "texto": "Deploy feito sem incidentes"
+        },
+        {
+          "em": "2026-12-07T03:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": "teste-final",
+          "para": "concluída",
+          "texto": "Conferido em produção"
+        }
+      ]
+    },
+    "loja-1215": {
+      "versao": 1,
+      "atual": "estudo",
+      "concluida": false,
+      "bloqueada": false,
+      "puladas": [],
+      "inicio": {
+        "estudo": "2026-12-13T13:00:00.000Z"
+      },
+      "fim": {},
+      "eventos": [
+        {
+          "em": "2026-12-13T13:00:00.000Z",
+          "por": "você",
+          "tipo": "etapa",
+          "de": null,
+          "para": "estudo",
+          "texto": "Ver se o serviço de e-mail aceita agendamento"
+        }
+      ]
+    }
+  },
+  "deploys": {}
+}

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src {{csp}} 'unsafe-inline'; script-src 'nonce-{{nonce}}' {{csp}}; font-src {{csp}}; img-src {{csp}} data:;">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atividades</title>
+<link rel="stylesheet" href="{{xterm}}/css/xterm.css">
+<link rel="stylesheet" href="{{media}}/style.css">
+</head>
+<body>
+<div id="app" class="app"><p class="vazio">Carregando…</p></div>
+<script nonce="{{nonce}}">window.PREFS_INICIAIS = {{prefs}}; window.MODO = '{{modo}}'</script>
+<script nonce="{{nonce}}" src="{{xterm}}/lib/xterm.js"></script>
+<script nonce="{{nonce}}" src="{{fit}}/lib/addon-fit.js"></script>
+<script nonce="{{nonce}}" src="{{media}}/ponte.js"></script>
+<script nonce="{{nonce}}" type="module" src="{{media}}/app.js"></script>
+</body>
+</html>

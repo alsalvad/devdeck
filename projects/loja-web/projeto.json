@@ -1,0 +1,7 @@
+{
+  "nome": "loja-web",
+  "repositorio": "acme/loja-web",
+  "gitlab": { "host": "gitlab.exemplo.com", "id": 102 },
+  "merge": { "metodo": "merge commit", "squash": false },
+  "deploy": "automático: o merge na main publica o site"
+}

@@ -1,0 +1,7 @@
+test/**
+docs/**
+.vscode/**
+.gitignore
+**/*.map
+node_modules/@xterm/*/src/**
+node_modules/@xterm/*/typings/**

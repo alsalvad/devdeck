@@ -1,0 +1,8 @@
+{
+  "nome": "<nome do repositório>",
+  "repositorio": "<grupo/projeto no GitLab>",
+  "gitlab": { "host": "gitlab.exemplo.com", "id": 0 },
+  "merge": { "metodo": "merge commit", "squash": false },
+  "aviso": { "canal": "<#canal>", "canalId": "<ID>", "mensagem": "Deploy <Projeto>" },
+  "apm": { "servicos": [] }
+}
