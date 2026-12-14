@@ -13,7 +13,7 @@ e os chats do Claude Code que trabalham nela.
 
 ## Chats
 
-Os chats ficam sempre na página, em abas no topo da atividade. Cada chat é um Claude Code rodando
+A atividade tem as abas **Projetos** (worktrees vinculados, sugestões, criar e vincular), **Chats**, **Histórico** e **Arquivos**. **Abrir chat orquestrador**, na aba Projetos, leva à aba Chats e foca o orquestrador (ou abre um, se não houver). Os chats ficam sempre na página, cada um numa aba com **×** para fechar. Cada chat é um Claude Code rodando
 num terminal da própria extensão, e pode ser visto de dois jeitos (botões ao lado das abas):
 
 - **Interface**: cópia em texto da tela (atualizada a cada 1 s), caixa de mensagem, botões para as
@@ -48,6 +48,17 @@ Para `loja-1042`, o número é `1042` (comparado como número inteiro, então `1
 1. o nome do worktree contém `1042`;
 2. a branch contém `1042`.
 
+## Uso do plano
+
+O rodapé da lista mostra o uso do plano do Claude (Pro/Max): a janela da **sessão** (5 h) e a da
+**semana**, com a porcentagem usada e quanto falta para zerar (amarelo a partir de 75%, vermelho a
+partir de 90%). Os números vêm do próprio Claude Code, que os manda à *statusline* a cada resposta:
+os chats da extensão rodam com `--settings` apontando para `bin/statusline.mjs`, que grava o uso em
+`<pasta>/.uso/claude.json` e repassa a entrada para a statusline que você já usa (do projeto ou do
+usuário), então o rodapé do terminal não muda. Não há consulta extra à Anthropic: sem chat aberto,
+fica o último valor conhecido. Com chave de API (sem plano) não existe esse dado. O formato não é
+API documentada.
+
 ## Onde ficam os dados
 
 Numa pasta (`atividades.pasta`, por padrão `~/atividades`):
@@ -62,7 +73,7 @@ Numa pasta (`atividades.pasta`, por padrão `~/atividades`):
 Cada mudança é gravada meio segundo depois. A extensão só grava se o arquivo ainda for o que a página
 conhece; se ele mudou por fora, a página recebe o novo conteúdo e nada se perde.
 
-**Exportar** (pé da lista, ou o comando *Atividades: Exportar para JSON…*) junta atividades, etapas e
+**Exportar** (em ⚙ Configurações › Dados, ou o comando *Atividades: Exportar para JSON…*) junta atividades, etapas e
 deploys num JSON só. **Importar** aceita esse JSON (ou um `atividades.json`) e pergunta se é para
 **Mesclar** (entram só as atividades de nome novo) ou **Substituir** (a lista passa a ser a do arquivo).
 

@@ -117,3 +117,28 @@ export const removerChat = (doc, nome, id) => mudar(doc, nome, (a) => ({ ...a, c
 
 export const atualizarChat = (doc, nome, id, campos) =>
   mudar(doc, nome, (a) => ({ ...a, chats: a.chats.map((c) => (c.id === id ? { ...c, ...campos } : c)) }))
+
+/**
+ * Tira da cópia da tela do Claude Code só a caixa de digitação dele:
+ *   ────────────
+ *   ❯ texto sendo digitado
+ *   ────────────
+ * O rodapé abaixo dela (modo de permissão, agentes e shells em segundo plano) fica. A vista
+ * Interface tem a própria caixa de mensagem. Só olha o fim da tela; sem a caixa (por exemplo,
+ * com um menu de permissão aberto), devolve as linhas como estão.
+ */
+export function semCaixaDeEntrada(linhas, janela = 25) {
+  const regua = (l) => /^\s*─{10,}\s*$/.test(l ?? '')
+  const inicio = Math.max(0, linhas.length - janela)
+  for (let i = linhas.length - 2; i >= inicio; i--) {
+    if (!regua(linhas[i]) || !/^\s*(❯|>)/.test(linhas[i + 1] ?? '')) continue
+    const j = linhas.findIndex((l, k) => k > i + 1 && regua(l)) // a régua de baixo
+    if (j === -1) continue
+    let k = i
+    while (k > 0 && !linhas[k - 1].trim()) k--
+    const rodape = linhas.slice(j + 1)
+    while (rodape.length && !rodape[0].trim()) rodape.shift()
+    return rodape.length ? [...linhas.slice(0, k), '', ...rodape] : linhas.slice(0, k)
+  }
+  return linhas
+}

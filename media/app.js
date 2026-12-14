@@ -88,7 +88,7 @@ const estado = {
   progresso: { porNome: {}, vazio: null }, // do worker: etapas de cada atividade
   assinaturaProgresso: '',
   menuEtapa: null, // id da etapa com o menu aberto
-  aba: 'chats', // chats | historico | arquivos
+  aba: 'projetos', // projetos | chats | historico | arquivos
   historico: { nome: null, itens: [], carregando: false, erro: '', filtro: 'todos', abertos: new Set() },
   arquivos: { nome: null, projetos: [], carregando: false, erro: '', soPendentes: false },
   remocao: null // confirmação de "Remover atividade" aberta
@@ -522,14 +522,29 @@ const acoes = {
     const chat = chatAtivo()
     if (chat) acao('chatNativo', () => pedir('chat.terminalNativo', { terminalId: chat.terminalId, nome: chat.nome }))
   },
-  chatFechar() {
-    const chat = chatAtivo()
+  chatFechar({ id } = {}) {
     const a = atividadeSelecionada()
+    const chat = id ? a?.chats.find((c) => c.id === id) : chatAtivo()
     if (!chat || !a) return
     pedir('chat.fechar', { terminalId: chat.terminalId }).catch(() => {})
     delete estado.telas[chat.id]
-    estado.chatAtivo[a.nome] = null
+    // fechando o chat aberto, abre o vizinho (o da direita, ou o da esquerda se era o último)
+    if (chatAtivo()?.id === chat.id) {
+      const i = a.chats.findIndex((c) => c.id === chat.id)
+      estado.chatAtivo[a.nome] = (a.chats[i + 1] ?? a.chats[i - 1])?.id ?? null
+    }
     mudarDoc(m.removerChat(estado.doc, a.nome, chat.id))
+    lerChat()
+  },
+  // botão da aba Projetos: vai para a aba Chats no orquestrador; sem ele, abre um
+  irOrquestrador() {
+    const a = atividadeSelecionada()
+    if (!a) return
+    const orq = a.chats.find((c) => c.nome === 'orquestrador')
+    estado.aba = 'chats'
+    if (orq) return acoes.chatSelecionar({ id: orq.id })
+    render()
+    abrirChat(a, 'orquestrador', { chave: 'chatNovo' })
   },
   chatRetomar() {
     const chat = chatAtivo()
@@ -757,12 +772,68 @@ function htmlLista() {
   const nova = somenteLeitura()
     ? ''
     : `<div class="nova"><button class="btn pri" data-acao="novaAtividade">+ Nova atividade</button></div>`
-  const dados = `<div class="dados">
-      <button class="btn peq" data-acao="exportar" ${estado.ocupado.has('exportar') ? 'disabled' : ''} title="Salva atividades, etapas e deploys num arquivo JSON">Exportar</button>
-      <button class="btn peq" data-acao="importar" ${estado.ocupado.has('importar') || somenteLeitura() ? 'disabled' : ''} title="Traz atividades de um JSON exportado">Importar</button>
+  // rodapé: o uso do plano; o salvamento só aparece quando falha
+  const rodape = (salvo.situacao === 'erro' ? htmlSalvo() : '') + htmlUso()
+  if (estado.secao === 'projetos') return htmlSecoes() + htmlListaProjetos() + rodape
+  return htmlSecoes() + nova + htmlCriandoComIA() + (itens || (pedidosIA.length ? '' : '<p class="sub">Nenhuma atividade ainda.</p>')) + rodape
+}
+
+// ---- uso do plano (sessão de 5 h e semana), gravado pela statusline dos chats ----
+
+function faltaAte(iso, agora = Date.now()) {
+  const ms = new Date(iso).getTime() - agora
+  if (!Number.isFinite(ms)) return ''
+  if (ms <= 0) return 'zerou'
+  const min = Math.round(ms / 60000)
+  const d = Math.floor(min / 1440)
+  const h = Math.floor((min % 1440) / 60)
+  const m = min % 60
+  return d ? `${d}d ${h}h` : h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`
+}
+const horaEDia = (iso) =>
+  new Date(iso).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+
+function htmlJanela(rotulo, j) {
+  if (!j) return ''
+  const zerou = j.zeraEm && new Date(j.zeraEm).getTime() <= Date.now()
+  const usado = zerou ? 0 : Math.round(j.usado)
+  const nivel = usado >= 90 ? 'alto' : usado >= 75 ? 'medio' : 'ok'
+  const falta = j.zeraEm ? faltaAte(j.zeraEm) : ''
+  const titulo = zerou
+    ? `${rotulo}: a janela zerou em ${horaEDia(j.zeraEm)}; o número novo chega na próxima resposta de um chat`
+    : `${rotulo}: ${usado}% usado${j.zeraEm ? `, zera ${horaEDia(j.zeraEm)}` : ''}`
+  return `<div class="uso-linha" title="${esc(titulo)}">
+      <span class="uso-rotulo">${rotulo}</span>
+      <span class="uso-barra n-${nivel}" role="meter" aria-label="${rotulo}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${usado}"><span style="width: ${usado}%"></span></span>
+      <span class="uso-num">${zerou ? '—' : `${usado}%`}</span>
+      <span class="uso-falta">${zerou ? 'zerou' : esc(falta)}</span>
     </div>`
-  if (estado.secao === 'projetos') return htmlSecoes() + htmlListaProjetos() + dados
-  return htmlSecoes() + nova + htmlCriandoComIA() + (itens || (pedidosIA.length ? '' : '<p class="sub">Nenhuma atividade ainda.</p>')) + htmlSalvo() + dados
+}
+
+function htmlUso() {
+  const u = estado.uso
+  if (!u || (!u.sessao && !u.semana)) {
+    return `<div id="uso" class="uso vazio-uso"><span class="sub">Uso do plano: aparece quando um chat do Claude responder.</span></div>`
+  }
+  const quando = u.atualizadoEm ? new Date(u.atualizadoEm) : null
+  const velho = quando && Date.now() - quando.getTime() > 30 * 60000
+  return `<div id="uso" class="uso${velho ? ' velho' : ''}" title="${quando ? esc(`Atualizado ${quando.toLocaleString('pt-BR')}`) : ''}">
+      ${htmlJanela('Sessão', u.sessao)}
+      ${htmlJanela('Semana', u.semana)}
+      ${velho ? `<span class="sub uso-velho">atualizado às ${quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>` : ''}
+    </div>`
+}
+
+// só o rodapé é refeito (contagem regressiva e números novos)
+function renderUso() {
+  const el = document.getElementById('uso')
+  if (el) el.outerHTML = htmlUso()
+}
+async function carregarUso() {
+  try {
+    estado.uso = await pedir('uso.ler')
+  } catch {}
+  renderUso()
 }
 
 function htmlSecoes() {
@@ -889,7 +960,16 @@ function htmlConfig() {
         <span>Achar projetos também nas pastas abertas nesta janela</span>
       </label>
     </section>
-    <p class="sub">Ficam nas configurações do VS Code (usuário), em <span class="mono">atividades.*</span>.</p>`
+    <section class="cfg-grupo" aria-labelledby="cfg-h-dados">
+      <h2 id="cfg-h-dados">Dados</h2>
+      <span class="sub">Exportar junta atividades, etapas e deploys num arquivo JSON. Importar traz de um JSON exportado (ou de um <span class="mono">atividades.json</span>) e pergunta se é para mesclar ou substituir.</span>
+      ${estado.aviso ? `<div class="aviso ok" role="status"><span class="txt">${esc(estado.aviso)}</span><button class="btn peq" data-acao="fecharAviso">OK</button></div>` : ''}
+      <div class="cfg-linha">
+        <button class="btn" data-acao="exportar" ${estado.ocupado.has('exportar') ? 'disabled' : ''}>Exportar…</button>
+        <button class="btn" data-acao="importar" ${estado.ocupado.has('importar') || somenteLeitura() ? 'disabled' : ''}>Importar…</button>
+      </div>
+    </section>
+    <p class="sub">As outras opções ficam nas configurações do VS Code (usuário), em <span class="mono">atividades.*</span>.</p>`
 }
 
 // Campos da configuração gravam ao sair do campo (change); caixas, ao marcar.
@@ -1024,12 +1104,28 @@ function htmlDetalhe() {
     ${htmlErro()}
     ${estado.aviso ? `<div class="aviso ok" role="status"><span class="txt">${esc(estado.aviso)}</span><button class="btn peq" data-acao="fecharAviso">OK</button></div>` : ''}
     ${htmlAbas(a)}
-    ${estado.aba === 'historico' ? htmlHistorico(a) : estado.aba === 'arquivos' ? htmlArquivos(a) : htmlAbaChats(a, { vinculados, sugeridos, aviso, existentes, projetos, criando, ro })}`
+    ${
+      estado.aba === 'historico'
+        ? htmlHistorico(a)
+        : estado.aba === 'arquivos'
+          ? htmlArquivos(a)
+          : estado.aba === 'chats'
+            ? htmlChats(a)
+            : htmlAbaProjetos(a, { vinculados, sugeridos, aviso, existentes, projetos, criando, ro })
+    }`
 }
 
-function htmlAbaChats(a, { vinculados, sugeridos, aviso, existentes, projetos, criando, ro }) {
+function htmlAbaProjetos(a, { vinculados, sugeridos, aviso, existentes, projetos, criando, ro }) {
+  const orq = a.chats.find((c) => c.nome === 'orquestrador')
+  const atalho = ro
+    ? ''
+    : `<div class="aviso orquestrador"><span class="txt">${
+        orq ? 'O orquestrador desta atividade está na aba <b>Chats</b>.' : 'Nenhum chat nesta atividade ainda.'
+      }</span><button class="btn pri com-logo" data-acao="irOrquestrador" ${estado.ocupado.has('chatNovo') ? 'disabled' : ''}>${LOGO_CLAUDE}${
+        estado.ocupado.has('chatNovo') ? 'Abrindo…' : 'Abrir chat orquestrador'
+      }</button></div>`
   return `
-    ${htmlChats(a)}
+    ${atalho}
     ${htmlLoja(a, ro)}
     ${
       estado.contextoCarregado && !estado.projetos.length
@@ -1233,8 +1329,11 @@ function htmlChatsNaPagina(a) {
   const ativo = chatAtivo()
   const abas = a.chats
     .map(
-      (c) => `<button role="tab" aria-selected="${c.id === ativo?.id}" class="aba ${c.id === ativo?.id ? 'sel' : ''}" data-acao="chatSelecionar" data-id="${esc(c.id)}">
-        ${LOGO_CLAUDE}${esc(c.nome)}<span id="dot-${esc(c.id)}" class="dot ${esc(classeDoChat(c))}" title="${esc(tituloDoChat(c))}"></span></button>`
+      (c) => `<span class="aba ${c.id === ativo?.id ? 'sel' : ''}">
+        <button role="tab" class="aba-rotulo" aria-selected="${c.id === ativo?.id}" data-acao="chatSelecionar" data-id="${esc(c.id)}">
+          ${LOGO_CLAUDE}${esc(c.nome)}<span id="dot-${esc(c.id)}" class="dot ${esc(classeDoChat(c))}" title="${esc(tituloDoChat(c))}"></span></button>
+        <button class="aba-fechar" data-acao="chatFechar" data-id="${esc(c.id)}" aria-label="Fechar o chat ${esc(c.nome)}" title="Fechar o chat (encerra o Claude dele)">×</button>
+      </span>`
     )
     .join('')
   const novo = `<button class="aba novo" data-acao="chatNovo" ${estado.ocupado.has('chatNovo') ? 'disabled' : ''} aria-label="Novo chat" title="Novo chat">+</button>`
@@ -1254,7 +1353,6 @@ function htmlChatsNaPagina(a) {
       ${onde}
       ${htmlVista(ativo)}
       <button class="btn peq" data-acao="chatTerminalNativo" ${estado.ocupado.has('chatNativo') ? 'disabled' : ''} title="Espelha este chat num terminal nativo do VS Code (o mesmo processo)">Terminal do VS Code</button>
-      <button class="btn peq perigo" data-acao="chatFechar" title="Encerra o Claude deste chat">Fechar</button>
     </div>
     ${
       terminal
@@ -1295,13 +1393,13 @@ function atualizarTelaDoChat() {
   let texto = 'Conectando…'
   let html = ''
   if (tela && !tela.vivo) {
-    texto = `${tela.lines?.length ? `${tela.lines.join('\n').replace(/\s+$/, '')}\n\n` : ''}Este chat foi encerrado (${tela.motivo ?? 'o processo terminou'}).`
+    texto = `${tela.lines?.length ? `${m.semCaixaDeEntrada(tela.lines).join('\n').replace(/\s+$/, '')}\n\n` : ''}Este chat foi encerrado (${tela.motivo ?? 'o processo terminou'}).`
     html = chat.sessionId
       ? '<span class="sub">Dá para retomar a conversa:</span><button class="btn peq pri" data-acao="chatRetomar">Retomar</button>'
       : '<span class="sub">Não há sessão para retomar.</span>'
     html += '<button class="btn peq" data-acao="chatFechar">Remover aba</button>'
   } else if (tela) {
-    texto = tela.lines.join('\n').replace(/\s+$/, '')
+    texto = m.semCaixaDeEntrada(tela.lines).join('\n').replace(/\s+$/, '')
     if (tela.opcoes.length) {
       html =
         '<span class="pede">Pede resposta:</span>' +
@@ -1530,7 +1628,7 @@ function htmlAbas(a) {
     }</button>`
   const nHist = estado.historico.nome === a.nome && estado.historico.itens.length ? estado.historico.itens.length : ''
   const nArq = estado.arquivos.nome === a.nome ? estado.arquivos.projetos.reduce((t, p) => t + (p.arquivos?.length ?? 0), 0) || '' : ''
-  return `<div class="abas-sec" role="tablist" aria-label="Seções da atividade">${aba('chats', 'Chats e projetos')}${aba('historico', 'Histórico', nHist)}${aba('arquivos', 'Arquivos', nArq)}</div>`
+  return `<div class="abas-sec" role="tablist" aria-label="Seções da atividade">${aba('projetos', 'Projetos', a.worktrees.length || '')}${aba('chats', 'Chats', a.chats.length || '')}${aba('historico', 'Histórico', nHist)}${aba('arquivos', 'Arquivos', nArq)}</div>`
 }
 
 // Itens do histórico: turnos das conversas + mudanças de etapa, do mais novo para o mais antigo.
@@ -1903,6 +2001,14 @@ async function iniciar() {
   buscarSugestoes()
   // a configuração diz se o Claude Code foi achado (aviso na lista) e se o comando pediu a tela
   carregarConfig()
+  if (MODO !== 'conteudo') {
+    carregarUso()
+    ponte.on('uso.mudou', (u) => {
+      estado.uso = u
+      renderUso()
+    })
+    setInterval(renderUso, 30000) // contagem regressiva
+  }
   if (MODO === 'conteudo') {
     // o que mostrar vem da lista (barra lateral), por meio da extensão
     ponte.on('ui.mostrar', aplicarSelecao)

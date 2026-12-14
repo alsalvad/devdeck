@@ -1,6 +1,7 @@
 // A extensão no VS Code: comandos, a view da barra lateral (webview) com a página, a ponte de mensagens com ela,
 // os terminais dos chats (pty do próprio VS Code) e o espelho deles em terminais nativos.
 
+import { arquivoDoUso, lerUso } from './uso.mjs'
 import { watchFile, unwatchFile, readFileSync, writeFileSync, appendFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
@@ -227,11 +228,16 @@ export async function ativar({ vscode, context, requerer }) {
 
   // O arquivo mudou fora da página (um agente, outra janela, importação): manda o texto novo.
   let arquivoVigiado = null
+  let usoVigiado = null
   function vigiar() {
     const arq = dados.preparar(config().pasta)
     if (arq === arquivoVigiado) return
     if (arquivoVigiado) unwatchFile(arquivoVigiado)
+    if (usoVigiado) unwatchFile(usoVigiado)
     arquivoVigiado = arq
+    // o uso do plano muda quando um chat responde: a lista atualiza o rodapé
+    usoVigiado = arquivoDoUso(config().pasta)
+    watchFile(usoVigiado, { interval: 2000 }, () => emitir('uso.mudou', lerUso(config().pasta)))
     watchFile(arq, { interval: 1000 }, () => {
       let texto
       try {

@@ -2,7 +2,7 @@
   "name": "atividades",
   "displayName": "Atividades",
   "description": "Organiza o trabalho por atividade (issue) em vez de projeto: cada atividade junta os worktrees de cada projeto que ela usa e os chats do Claude que trabalham nela.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "local",
   "private": true,
   "type": "module",
@@ -20,7 +20,8 @@
     "onWebviewPanel:atividades.conteudo"
   ],
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "empacotar": "vsce package --out releases/"
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.11.0",
@@ -158,5 +159,8 @@
   "repository": {
     "type": "git",
     "url": "https://example.com/atividades.git"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^4.1.1"
   }
 }

@@ -75,3 +75,18 @@ test('chats: nomes, adicionar, atualizar e remover', () => {
 test('arquivo antigo, sem chats, ganha lista vazia', () => {
   assert.deepEqual(m.decodificar('{"atividades":[{"nome":"x"}]}').atividades[0].chats, [])
 })
+
+test('semCaixaDeEntrada tira só a caixa de digitação do Claude Code (o rodapé fica)', () => {
+  const r = '─'.repeat(40)
+  const tela = ['● Pronto.', '', '✻ recap: falta testar', '', r, '❯ ', r, '  ⏵⏵ bypass permissions on (shift+tab to cycle) · ← 1 agent']
+  assert.deepEqual(m.semCaixaDeEntrada(tela), ['● Pronto.', '', '✻ recap: falta testar', '', '  ⏵⏵ bypass permissions on (shift+tab to cycle) · ← 1 agent'])
+  // texto digitado em várias linhas também sai
+  assert.deepEqual(m.semCaixaDeEntrada(['a', r, '> linha 1', '  linha 2', r, '  ? for shortcuts']), ['a', '', '  ? for shortcuts'])
+  assert.deepEqual(m.semCaixaDeEntrada(['a', '', r, '> ', r]), ['a'])
+  // menu de permissão (sem a caixa): nada muda
+  const menu = ['Quer rodar?', '❯ 1. Sim', '  2. Não', '', 'Esc to cancel']
+  assert.deepEqual(m.semCaixaDeEntrada(menu), menu)
+  // régua solta no meio da conversa, sem ❯ depois: fica
+  const solta = ['texto', r, 'mais texto']
+  assert.deepEqual(m.semCaixaDeEntrada(solta), solta)
+})

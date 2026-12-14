@@ -12,6 +12,7 @@ import { instrucoesDeEtapa, instrucoesDeVinculo, promptDeCriacao, promptDeEnsina
 import { argumentosDoClaude, resolverClaude } from './claude.mjs'
 import { PULAR_PERMISSOES, dividirArgumentos, lerConfiguracao, testarClaude, validarConfig } from './configuracao.mjs'
 import * as dados from './dados.mjs'
+import { lerUso, prepararSettings } from './uso.mjs'
 import * as deploys from './deploy.mjs'
 import { excluirTudo, planoDeExclusao } from './exclusao.mjs'
 import { mrsDaBranch } from './gitlab.mjs'
@@ -25,6 +26,7 @@ const bin = (nome) => normalizar(fileURLToPath(new URL(`../bin/${nome}`, import.
 export const BIN_ETAPA = bin('etapa.mjs')
 export const BIN_ATIVIDADE = bin('atividade.mjs')
 export const BIN_DEPLOY = bin('deploy.mjs')
+export const BIN_STATUSLINE = bin('statusline.mjs')
 
 export const aspas = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`
 // Como os chats rodam os comandos de bin/ (no Bash do Claude Code, que é bash também no Windows).
@@ -89,7 +91,14 @@ export function criarHandlers({ config, terminais, ui, pastaProjetos = normaliza
     const c = config()
     const r = resolverClaude(c.comandoClaude)
     const outras = pastas.filter((p) => p && !mesmoCaminho(p, cwd))
-    const args = argumentosDoClaude({ prompt: r.promptComoArgumento ? prompt : null, sessionId, retomar, pastas: outras, extras: c.argumentosClaude })
+    // statusline nossa (só nestes chats): grava o uso do plano e repassa para a statusline da pessoa
+    let settings = []
+    try {
+      settings = ['--settings', prepararSettings(pasta(), `${NODE} ${aspas(BIN_STATUSLINE)} --pasta ${aspas(pasta())}`)]
+    } catch (e) {
+      log(`statusline: ${e.message}`)
+    }
+    const args = argumentosDoClaude({ prompt: r.promptComoArgumento ? prompt : null, sessionId, retomar, pastas: outras, extras: [...settings, ...c.argumentosClaude] })
     const { id } = terminais.abrir({
       nome,
       cwd,
@@ -163,6 +172,8 @@ export function criarHandlers({ config, terminais, ui, pastaProjetos = normaliza
       return json({ sugestoes: sugerirWorktrees({ nome, workspaces, excluir }) })
     },
     // ---- tela de configuração ----
+    // uso do plano (sessão e semana), gravado pela statusline dos chats
+    'uso.ler': () => lerUso(pasta()),
     'config.ler': () => lerConfiguracao(ui.lerConfig, { pastaPadrao: dados.pastaPadrao() }),
     // { chave, valor }; argumentos chegam como texto + a caixa "pular permissões"
     'config.gravar': async ({ chave, valor }) => {

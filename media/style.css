@@ -431,3 +431,26 @@ body.modo-conteudo .detalhe { display: flex !important; }
 html, body { padding: 0 !important; margin: 0; }
 body.modo-lista { background: var(--lista-bg); }
 body.modo-lista .lista { padding: 10px 8px; background: transparent; }
+
+/* aba de chat: rótulo + botão de fechar */
+.aba { padding: 0 4px 0 0; gap: 0; }
+.aba-rotulo { height: 100%; padding: 0 6px 0 12px; display: inline-flex; align-items: center; gap: 6px; border: none; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.aba-fechar { width: 20px; height: 20px; padding: 0; border: none; border-radius: 4px; background: transparent; color: var(--muted); font-size: 15px; line-height: 1; cursor: pointer; opacity: .55; }
+.aba:hover .aba-fechar, .aba.sel .aba-fechar, .aba-fechar:focus-visible { opacity: 1; }
+.aba-fechar:hover { background: color-mix(in srgb, var(--fg) 14%, transparent); color: var(--fg); }
+.aba.novo { padding: 0; }
+.aviso.orquestrador .btn { flex: none; }
+
+/* ---- rodapé da lista: uso do plano ---- */
+.uso { margin-top: auto; padding: 10px 2px 2px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; font-size: 11px; }
+.uso-linha { display: grid; grid-template-columns: 50px 1fr 34px auto; align-items: center; gap: 8px; }
+.uso-rotulo { color: var(--muted); }
+.uso-barra { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 14%, transparent); overflow: hidden; }
+.uso-barra > span { display: block; height: 100%; border-radius: 3px; background: #4c8dff; }
+.uso-barra.n-medio > span { background: #d29922; }
+.uso-barra.n-alto > span { background: #f85149; }
+.uso-num { text-align: right; font-variant-numeric: tabular-nums; }
+.uso-falta { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 52px; text-align: right; }
+.uso.velho .uso-barra, .uso.velho .uso-num { opacity: .6; }
+.uso-velho { font-size: 10px; }
+.vazio-uso .sub { font-size: 11px; }
