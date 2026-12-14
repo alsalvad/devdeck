@@ -1,6 +1,6 @@
 {
-  "name": "atividades",
-  "displayName": "Atividades",
+  "name": "devdeck",
+  "displayName": "DevDeck",
   "description": "Organiza o trabalho por atividade (issue) em vez de projeto: cada atividade junta os worktrees de cada projeto que ela usa e os chats do Claude que trabalham nela.",
   "version": "0.2.0",
   "publisher": "local",
@@ -34,30 +34,30 @@
       {
         "command": "atividades.abrir",
         "title": "Mostrar",
-        "category": "Atividades",
+        "category": "DevDeck",
         "icon": "$(checklist)"
       },
       {
         "command": "atividades.exportar",
         "title": "Exportar para JSON…",
-        "category": "Atividades",
+        "category": "DevDeck",
         "icon": "$(cloud-upload)"
       },
       {
         "command": "atividades.importar",
         "title": "Importar de JSON…",
-        "category": "Atividades",
+        "category": "DevDeck",
         "icon": "$(cloud-download)"
       },
       {
         "command": "atividades.abrirPastaDosDados",
         "title": "Mostrar a pasta dos dados",
-        "category": "Atividades"
+        "category": "DevDeck"
       },
       {
         "command": "atividades.configurar",
         "title": "Configurações",
-        "category": "Atividades",
+        "category": "DevDeck",
         "icon": "$(gear)"
       }
     ],
@@ -65,7 +65,7 @@
       "activitybar": [
         {
           "id": "atividades",
-          "title": "Atividades",
+          "title": "DevDeck",
           "icon": "media/icone.svg"
         }
       ]
@@ -75,12 +75,12 @@
         {
           "type": "webview",
           "id": "atividades.inicio",
-          "name": "Atividades"
+          "name": "DevDeck"
         }
       ]
     },
     "configuration": {
-      "title": "Atividades",
+      "title": "DevDeck",
       "properties": {
         "atividades.pasta": {
           "type": "string",
@@ -158,7 +158,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://example.com/atividades.git"
+    "url": "https://github.com/alsalvad/devdeck.git"
   },
   "devDependencies": {
     "@vscode/vsce": "^4.1.1"

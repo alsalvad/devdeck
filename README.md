@@ -1,4 +1,4 @@
-# Atividades (extensão do VS Code)
+# DevDeck (extensão do VS Code)
 
 Organiza o trabalho por **atividade** (uma issue, por exemplo `loja-123`) em vez de por projeto.
 A barra lateral do VS Code (ícone **Atividades**) lista as atividades e, numa aba ao lado, mostra para cada uma os worktrees de cada projeto que ela usa
